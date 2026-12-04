@@ -11,3 +11,4 @@ _Release/
 /*.jpg
 cmds/
 dist-linux/
+dist-win/

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.Versioning;
 using System.Windows.Forms;
@@ -42,7 +42,7 @@ public sealed class MatchDialog : Form
         var when = row.Live ? L.T("Partida en curso", "Match in progress") : row.Start.ToString(L.En ? "dddd, MMM d · HH:mm" : "dddd d/MM · HH:mm", L.Culture);
         Text1(Cap(when), 12f, FontStyle.Bold, row.Live ? Theme.Mint : Theme.Ink);
         var facts = new List<string> { row.Mode };
-        if (row.Placement is { } p) facts.Add(p == 1 ? "🏆 " + L.T("Victoria", "Victory") : row.Players is { } n ? L.F("Puesto {0} de {1}", "Placed {0} of {1}", L.N(p), L.N(n)) : L.F("Puesto {0}", "Placed {0}", L.N(p)));
+        if (row.Placement is { } p) facts.Add(p == 1 ? AppInfo.Emoji("🏆", "♛") + " " + L.T("Victoria", "Victory") : row.Players is { } n ? L.F("Puesto {0} de {1}", "Placed {0} of {1}", L.N(p), L.N(n)) : L.F("Puesto {0}", "Placed {0}", L.N(p)));
         if (row.Eliminations is { } e) facts.Add(L.Count(e, "eliminación", "eliminaciones", "elimination", "eliminations"));
         if (d.DurationSeconds is { } secs) facts.Add(L.F("{0} min", "{0} min", secs / 60));
         Text1(string.Join("  ·  ", facts), 9f, FontStyle.Regular, Theme.Muted);
@@ -165,7 +165,7 @@ public sealed class MatchDialog : Form
             }
             if (row.TokenHourChests > 0)
             {
-                Row(tk, L.F("★ {0} en la Hora del tesoro (×1,5)", "★ {0} during Treasure Hour (×1.5)", L.N(row.TokenHourChests)), "", Theme.Amber);
+                Row(tk, L.F("★ {0} en la Hora del tesoro (token potenciado)", "★ {0} during Treasure Hour (boosted token)", L.N(row.TokenHourChests)), "", Theme.Amber);
             }
             if (row.TokenOwnerMates.Count > 0)
             {
