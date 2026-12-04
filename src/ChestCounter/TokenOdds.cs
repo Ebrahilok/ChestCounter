@@ -1,4 +1,4 @@
-namespace ChestCounter;
+﻿namespace ChestCounter;
 
 /// <summary>
 /// Probabilidad de sacar el token de la Tienda pirata (acceso a la tienda) con los cofres abiertos.
@@ -15,6 +15,9 @@ public static class TokenOdds
 
     public static double PerChest(bool treasureHour) => (treasureHour ? TreasureHourBoost : 1.0) / OneInChests;
 
+    /// <summary>Probabilidad por cofre con el multiplicador de la ventana en curso (1 fuera de las Horas del tesoro).</summary>
+    public static double PerChest(double boost) => boost / OneInChests;
+
     /// <summary>
     /// Probabilidad de al menos un token en una partida, cofre a cofre (sus cofres en la Hora del tesoro, ×1,5).
     /// Con <paramref name="includeTeammates"/>, también los cofres que se vio abrir a los compañeros (los tesoros se
@@ -28,16 +31,16 @@ public static class TokenOdds
         var hour = 0;
         foreach (var c in m.Chests)
         {
-            var inHour = TreasureHours.Active(start.AddSeconds(c.TimeSeconds)) != null;
-            if (inHour) hour++;
-            miss *= 1 - PerChest(inHour);
+            var window = TreasureHours.Active(start.AddSeconds(c.TimeSeconds));
+            if (window != null) hour++;
+            miss *= 1 - PerChest(window?.Boost ?? 1.0);
         }
         var mates = includeTeammates ? TeammateChests(m, owners) : 0;
         if (mates > 0)
         {
-            var mateHour = TreasureHours.Active(start.AddSeconds((m.DurationSeconds ?? 0) / 2.0)) != null;
-            if (mateHour) hour += mates;
-            miss *= Math.Pow(1 - PerChest(mateHour), mates);
+            var mateWindow = TreasureHours.Active(start.AddSeconds((m.DurationSeconds ?? 0) / 2.0));
+            if (mateWindow != null) hour += mates;
+            miss *= Math.Pow(1 - PerChest(mateWindow?.Boost ?? 1.0), mates);
         }
         return (1 - miss, hour, mates);
     }

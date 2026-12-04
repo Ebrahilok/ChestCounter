@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    ChestCounter para Linux: el mismo núcleo que la versión de Windows (análisis de replays, historial, party,
+    informe HTML, página OBS/overlay) sin la interfaz WinForms. Los archivos se comparten con ../ChestCounter.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>chestcounter</AssemblyName>
+    <RootNamespace>ChestCounter</RootNamespace>
+    <Version>2.3.0</Version>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <PublishTrimmed>false</PublishTrimmed>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <DefineConstants>$(DefineConstants);LINUX_HEADLESS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Núcleo compartido: todo menos la interfaz WinForms y el Program de Windows. -->
+    <Compile Include="..\ChestCounter\*.cs" Exclude="
+      ..\ChestCounter\Program.cs;
+      ..\ChestCounter\AppIcon.cs;
+      ..\ChestCounter\Controls.cs;
+      ..\ChestCounter\DailyChart.cs;
+      ..\ChestCounter\InfoDialog.cs;
+      ..\ChestCounter\MainForm.cs;
+      ..\ChestCounter\MatchDialog.cs;
+      ..\ChestCounter\MatchList.cs;
+      ..\ChestCounter\PartyDialog.cs;
+      ..\ChestCounter\SettingsForm.cs;
+      ..\ChestCounter\StatsDialog.cs;
+      ..\ChestCounter\ThanksDialog.cs;
+      ..\ChestCounter\Theme.cs;
+      ..\ChestCounter\TimelineChart.cs;
+      ..\ChestCounter\TokenOwnersDialog.cs"
+      LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\lib\FortniteReplayReader\FortniteReplayReader.csproj" />
+  </ItemGroup>
+</Project>
