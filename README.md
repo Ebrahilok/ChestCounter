@@ -268,6 +268,22 @@ Todo se guarda en `%APPDATA%\ChestCounter`. **Tu historial no depende de los rep
 
 **¿Una partida puede contarse dos veces?** No, aunque renombres o guardes el replay.
 
+## Linux (Proton / Wine)
+
+Si juegas Fortnite en Linux, `src/ChestCounter.Linux` es el mismo contador sin la ventana de Windows: lee los replays, guarda el historial, sincroniza la **party**, escribe el **informe** y sirve el **overlay/OBS** en `http://localhost:7373` (ábrelo en el navegador o como fuente de navegador en OBS). El estado se ve en la terminal.
+
+```bash
+./build-linux.sh                       # necesita el SDK de .NET 10; deja dist-linux/chestcounter
+dist-linux/chestcounter --import /ruta/a/Windows/Users/<tú>/AppData/Roaming/ChestCounter   # trae tu historial y tu party de Windows
+dist-linux/chestcounter                # vigila tus partidas (Ctrl+C para salir)
+dist-linux/chestcounter --once         # analiza lo pendiente, escribe el informe y sale
+dist-linux/chestcounter --report       # abre el informe en el navegador
+```
+
+- La carpeta de replays se busca sola dentro del prefijo de Proton/Wine (Epic, Heroic, Lutris, Steam): `…/drive_c/users/<usuario>/AppData/Local/FortniteGame/Saved/Demos`. Si no la encuentra, pásala con `--demos`.
+- Los datos van en `~/.config/ChestCounter` (mismo formato que en Windows: puedes copiarlos en los dos sentidos).
+- Sin actualización automática ni «Abrir con Fortnite»: para arrancarlo siempre, un servicio de usuario de systemd con `ExecStart=…/chestcounter` y `KillSignal=SIGINT`.
+
 ## Opciones de línea de comandos
 
 ```

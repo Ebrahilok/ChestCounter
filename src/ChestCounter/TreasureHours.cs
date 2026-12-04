@@ -1,4 +1,4 @@
-namespace ChestCounter;
+﻿namespace ChestCounter;
 
 /// <summary>
 /// Horas del tesoro (Cazatesoros, noviembre–diciembre de 2026): durante esas dos horas aumenta la probabilidad de los
@@ -8,7 +8,8 @@ namespace ChestCounter;
 /// </summary>
 public static class TreasureHours
 {
-    public sealed record Window(DateTime StartUtc, DateTime EndUtc)
+    /// <param name="Boost">Multiplicador del token pirata en esta ventana (×1,5 en las Horas del tesoro normales).</param>
+    public sealed record Window(DateTime StartUtc, DateTime EndUtc, double Boost = TokenOdds.TreasureHourBoost)
     {
         public DateTime StartLocal => StartUtc.ToLocalTime();
         public DateTime EndLocal => EndUtc.ToLocalTime();
@@ -20,6 +21,8 @@ public static class TreasureHours
         new Window(Utc("2026-11-14T19:00"), Utc("2026-11-14T23:00")), W("2026-11-15T02:00"),
         W("2026-11-21T19:00"), W("2026-11-22T02:00"),
         W("2026-11-28T19:00"), W("2026-11-29T02:00"),
+        // Evento ×3 del token pirata (4 dic 2026, termina a las 02:00 UTC del 5 dic).
+        new Window(Utc("2026-12-04T23:00"), Utc("2026-12-05T02:00"), 3.0),
     };
 
     /// <summary>Hora del tesoro en curso, o null.</summary>

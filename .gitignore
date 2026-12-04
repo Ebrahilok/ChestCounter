@@ -10,3 +10,4 @@ _Release/
 /*.png
 /*.jpg
 cmds/
+dist-linux/
