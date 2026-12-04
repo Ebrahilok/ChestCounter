@@ -4,7 +4,7 @@
 
 # Contador de cofres de Fortnite
 
-[![version](https://img.shields.io/github/v/release/Ebrahilok/ChestCounter?style=flat-square&label=versión&color=e8b04b)](../../releases/latest) [![descargas](https://img.shields.io/github/downloads/Ebrahilok/ChestCounter/total?style=flat-square&label=descargas&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) [![licencia](https://img.shields.io/github/license/Ebrahilok/ChestCounter?style=flat-square&label=licencia&color=555)](LICENSE)
+[![version](https://img.shields.io/github/v/release/Ebrahilok/ChestCounter?style=flat-square&label=versión&color=e8b04b)](../../releases/latest) [![descargas](https://img.shields.io/github/downloads/Ebrahilok/ChestCounter/total?style=flat-square&label=descargas&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) ![Linux](https://img.shields.io/badge/Linux-Wine%20%7C%20nativo-3a7bd5?style=flat-square) [![licencia](https://img.shields.io/github/license/Ebrahilok/ChestCounter?style=flat-square&label=licencia&color=555)](LICENSE)
 
 **Cuenta cada cofre que abres en Fortnite, partida tras partida: ventana, informe, overlay sobre el juego y los cofres de tu equipo.**
 
@@ -277,9 +277,10 @@ Hay dos formas, con los mismos datos (`~/.config/ChestCounter`), así que puedes
 La app de Windows funciona tal cual con Wine: ventana principal, detalle de cada partida, party, estadísticas y el **overlay encima del juego**. `linux/chestcounter-wine.sh` prepara la primera vez un prefijo de Wine propio con fuentes que tienen los símbolos de la app. Wine no trae Segoe UI, y los emojis 💎 🏆 🎯 la app los cambia por ◆ ♛ ◎ cuando detecta Wine. Después busca sola la carpeta de replays y abre la app.
 
 ```bash
-# necesita wine y la fuente DejaVu Sans
+# necesita wine y la fuente DejaVu Sans; ChestCounter.exe es el de la última release
 install -Dm755 linux/chestcounter-wine.sh ~/.local/bin/chestcounter-wine.sh
 install -Dm644 linux/chestcounter.desktop ~/.local/share/applications/chestcounter.desktop
+install -Dm644 linux/chestcounter.png ~/.local/share/icons/hicolor/256x256/apps/chestcounter.png
 chestcounter-wine.sh /ruta/a/ChestCounter.exe     # o déjalo en ~/.local/opt/chestcounter-win/ChestCounter.exe
 ```
 
