@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 namespace ChestCounter;
@@ -526,10 +526,12 @@ public static class NativeOverlay
             DeleteObject(dotRgn);
             Text(hdc, _fontHeader, green, BadgeText(v.Badge), pl + S(17), y, pr, y + _headerH);
         }
-        SelectObject(hdc, _fontIcon);
+        // Wine no trae Segoe MDL2 Assets (iconos): ahí se usan símbolos de texto (✥ se puede mover, ▪ bloqueado).
+        SelectObject(hdc, AppInfo.UnderWine ? _fontHeader : _fontIcon);
         SetTextColor(hdc, _locked ? Rgb(86, 96, 114) : Rgb(200, 206, 218));
         var lr = _lockRect;
-        DrawTextW(hdc, _locked ? "\uE72E" : "\uE785", -1, ref lr, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
+        var lockGlyph = AppInfo.UnderWine ? (_locked ? "\u25AA" : "\u2725") : (_locked ? "\uE72E" : "\uE785");
+        DrawTextW(hdc, lockGlyph, -1, ref lr, DT_SINGLELINE | DT_CENTER | DT_VCENTER | DT_NOPREFIX);
         y += _headerH + S(6);
 
         // Total (left) and current / last match chip (right).

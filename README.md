@@ -270,11 +270,26 @@ Todo se guarda en `%APPDATA%\ChestCounter`. **Tu historial no depende de los rep
 
 ## Linux (Proton / Wine)
 
-Si juegas Fortnite en Linux, `src/ChestCounter.Linux` es el mismo contador sin la ventana de Windows: lee los replays, guarda el historial, sincroniza la **party**, escribe el **informe** y sirve el **overlay/OBS** en `http://localhost:7373` (ábrelo en el navegador o como fuente de navegador en OBS). El estado se ve en la terminal.
+Hay dos formas, con los mismos datos (`~/.config/ChestCounter`), así que puedes usar la que quieras. Usa solo una a la vez.
+
+### Con la ventana de siempre (Wine)
+
+La app de Windows funciona tal cual con Wine: ventana principal, detalle de cada partida, party, estadísticas y el **overlay encima del juego**. `linux/chestcounter-wine.sh` prepara la primera vez un prefijo de Wine propio con fuentes que tienen los símbolos de la app. Wine no trae Segoe UI, y los emojis 💎 🏆 🎯 la app los cambia por ◆ ♛ ◎ cuando detecta Wine. Después busca sola la carpeta de replays y abre la app.
+
+```bash
+# necesita wine y la fuente DejaVu Sans
+install -Dm755 linux/chestcounter-wine.sh ~/.local/bin/chestcounter-wine.sh
+install -Dm644 linux/chestcounter.desktop ~/.local/share/applications/chestcounter.desktop
+chestcounter-wine.sh /ruta/a/ChestCounter.exe     # o déjalo en ~/.local/opt/chestcounter-win/ChestCounter.exe
+```
+
+### Sin ventana (nativo)
+
+`src/ChestCounter.Linux` es el mismo contador sin la ventana de Windows: lee los replays, guarda el historial, sincroniza la **party**, escribe el **informe** y sirve el **overlay/OBS** en `http://localhost:7373` (ábrelo en el navegador o como fuente de navegador en OBS). El estado se ve en la terminal.
 
 ```bash
 ./build-linux.sh                       # necesita el SDK de .NET 10; deja dist-linux/chestcounter
-dist-linux/chestcounter --import /ruta/a/Windows/Users/<tú>/AppData/Roaming/ChestCounter   # trae tu historial y tu party de Windows
+dist-linux/chestcounter --import /ruta/a/Windows/Users/<tú>/AppData/Roaming/ChestCounter   # trae tu historial y tu party de Windows (sirve también para la versión con Wine)
 dist-linux/chestcounter                # vigila tus partidas (Ctrl+C para salir)
 dist-linux/chestcounter --once         # analiza lo pendiente, escribe el informe y sale
 dist-linux/chestcounter --report       # abre el informe en el navegador

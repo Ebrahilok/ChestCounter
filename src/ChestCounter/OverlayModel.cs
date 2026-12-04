@@ -1,4 +1,4 @@
-namespace ChestCounter;
+﻿namespace ChestCounter;
 
 /// <summary>Construye lo que muestran la ventana, el overlay y la página OBS a partir de las partidas guardadas y la partida en curso.</summary>
 public static class OverlayModel
@@ -7,7 +7,7 @@ public static class OverlayModel
     public static string LastMatchCaption => L.T("anterior", "previous");
 
     /// <summary>Icono del contador de tesoros (una gema).</summary>
-    public const string TreasureIcon = "💎";
+    public static readonly string TreasureIcon = AppInfo.Emoji("💎", "◆");
 
     /// <param name="live">Cifras de la partida en curso, cuando el replay se pudo leer (null si no).</param>
     /// <param name="inProgress">Hay una partida grabándose (aunque sus cifras aún no se puedan leer).</param>

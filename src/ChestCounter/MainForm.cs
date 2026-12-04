@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.Versioning;
 using System.Windows.Forms;
@@ -590,7 +590,7 @@ public sealed class MainForm : Form
         _pirateLabel.Text = TokenLine(s);
         var treasureStatus = _flash ?? (pirateAlert
             ? L.T("★ TOKEN PIRATA", "★ PIRATE TOKEN") + " · " + (s.TokenDetails ?? L.T("Ver Tesoros", "See Treasures"))
-            : treasureHour != null ? L.T("★ HORA DEL TESORO ×1,5", "★ TREASURE HOUR ×1.5")
+            : treasureHour != null ? L.T("★ HORA DEL TESORO", "★ TREASURE HOUR") + " · TOKEN ×" + treasureHour.Boost.ToString("0.#", L.Culture)
             : TreasureHours.Next(now) is { } next
                 ? L.F("Próxima Hora del tesoro: {0}", "Next Treasure Hour: {0}", TreasureHours.When(next))
                 : "");
@@ -753,11 +753,11 @@ public sealed class MainForm : Form
         string? flash = null;
         if (_prevNewest != null && newest != null && newest.Start > _prevNewest && _prevBest is { } oldBest && newest.Counted > oldBest)
         {
-            flash = L.F("🏆 ¡NUEVO RÉCORD!  {0} cofres en una partida (antes {1})", "🏆 NEW RECORD!  {0} chests in one match (was {1})", L.N(newest.Counted), L.N(oldBest));
+            flash = AppInfo.Emoji("🏆", "♛") + L.F(" ¡NUEVO RÉCORD!  {0} cofres en una partida (antes {1})", " NEW RECORD!  {0} chests in one match (was {1})", L.N(newest.Counted), L.N(oldBest));
         }
         else if (s.DailyGoal > 0 && _prevToday is { } before && before < s.DailyGoal && s.Stats.Today >= s.DailyGoal)
         {
-            flash = L.F("🎯 ¡META DE HOY CUMPLIDA!  {0} de {1} cofres", "🎯 TODAY'S GOAL REACHED!  {0} of {1} chests", L.N(s.Stats.Today), L.N(s.DailyGoal));
+            flash = AppInfo.Emoji("🎯", "◎") + L.F(" ¡META DE HOY CUMPLIDA!  {0} de {1} cofres", " TODAY'S GOAL REACHED!  {0} of {1} chests", L.N(s.Stats.Today), L.N(s.DailyGoal));
         }
         if (flash != null)
         {

@@ -1,9 +1,31 @@
-namespace ChestCounter;
+﻿namespace ChestCounter;
 
 /// <summary>Version, GitHub repository and names shared by the tool's processes.</summary>
 public static class AppInfo
 {
     public static Version Version { get; } = typeof(AppInfo).Assembly.GetName().Version ?? new Version(1, 0, 0);
+
+    /// <summary>
+    /// La versión de Windows corriendo en Linux con Wine. Wine dibuja los emojis fuera del plano básico (💎 🏆 🎯, dos
+    /// unidades UTF-16) como dos cuadros: ahí se usan símbolos equivalentes del plano básico (ver <see cref="Emoji"/>).
+    /// </summary>
+    public static bool UnderWine { get; } = DetectWine();
+
+    /// <summary>El emoji, o en Wine su equivalente que sí se dibuja.</summary>
+    public static string Emoji(string emoji, string wineFallback) => UnderWine ? wineFallback : emoji;
+
+    private static bool DetectWine()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try { return GetProcAddress(GetModuleHandle("ntdll.dll"), "wine_get_version") != IntPtr.Zero; }
+        catch { return false; }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr GetModuleHandle(string name);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Ansi, BestFitMapping = false)]
+    private static extern IntPtr GetProcAddress(IntPtr module, string name);
 
     public static string VersionText => $"{Version.Major}.{Version.Minor}.{Math.Max(0, Version.Build)}";
 
