@@ -65,14 +65,14 @@ internal static class Program
         dataDir ??= Store.DefaultFolder();
         if (importDir != null)
         {
-            return Import(importDir, dataDir);
+            return LinuxHost.Import(importDir, dataDir);
         }
 
         var store = new Store(dataDir);
         ErrorLog.FilePath = store.ErrorLogPath;
         if (openReport)
         {
-            return OpenInBrowser(store.ReportPath) ? 0 : 1;
+            return LinuxHost.OpenInBrowser(store.ReportPath) ? 0 : 1;
         }
 
         using var instance = new Mutex(false, AppInfo.InstanceMutexFor(dataDir));
@@ -88,24 +88,13 @@ internal static class Program
         L.Use(config.Language);
 
         // La ruta de Windows (C:\Users\...) no existe aquí: se busca la carpeta Demos dentro del prefijo de Proton/Wine.
-        if (demosArg != null)
+        if (LinuxHost.PrepareDemos(config, demosArg) == null)
         {
-            config.DemosFolder = demosArg;
+            Console.WriteLine("  " + L.T(
+                "No encuentro la carpeta de replays de Fortnite. Indícala con --demos <carpeta> (…/drive_c/users/<usuario>/AppData/Local/FortniteGame/Saved/Demos).",
+                "Fortnite's replays folder was not found. Pass it with --demos <folder> (…/drive_c/users/<user>/AppData/Local/FortniteGame/Saved/Demos)."));
+            return 1;
         }
-        else if (string.IsNullOrWhiteSpace(config.DemosFolder) || !Directory.Exists(config.DemosFolder))
-        {
-            var found = FindDemosFolder();
-            if (found == null)
-            {
-                Console.WriteLine("  " + L.T(
-                    "No encuentro la carpeta de replays de Fortnite. Indícala con --demos <carpeta> (…/drive_c/users/<usuario>/AppData/Local/FortniteGame/Saved/Demos).",
-                    "Fortnite's replays folder was not found. Pass it with --demos <folder> (…/drive_c/users/<user>/AppData/Local/FortniteGame/Saved/Demos)."));
-                return 1;
-            }
-            config.DemosFolder = found;
-        }
-        // Sin auto-actualización en Linux: el actualizador descarga el .exe de Windows.
-        config.UpdateMode = "off";
         if (firstRun)
         {
             config.ThanksShown = true;
@@ -217,98 +206,6 @@ internal static class Program
         if (p.Error is { Length: > 0 } e) line += " · " + e;
         if (p.WebUrl != null) line += "\n  " + L.F("Web de la party: {0}", "Party website: {0}", p.WebUrl);
         return line;
-    }
-
-    /// <summary>Busca …/FortniteGame/Saved/Demos en los prefijos de Proton/Wine habituales (Epic, Heroic, Lutris, Steam).</summary>
-    private static string? FindDemosFolder()
-    {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var roots = new[]
-        {
-            ".local/share/com.epicgames.eglv2",
-            ".var/app/com.heroicgameslauncher.hgl",
-            "Games",
-            ".config/heroic",
-            ".local/share/lutris",
-            ".local/share/Steam/steamapps/compatdata",
-            ".steam/steam/steamapps/compatdata",
-            ".wine",
-        }.Select(r => Path.Combine(home, r)).Where(Directory.Exists);
-
-        var candidates = new List<DirectoryInfo>();
-        foreach (var root in roots)
-        {
-            try
-            {
-                var options = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 12, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-                foreach (var dir in Directory.EnumerateDirectories(root, "Demos", options))
-                {
-                    if (dir.Replace('\\', '/').EndsWith("FortniteGame/Saved/Demos", StringComparison.OrdinalIgnoreCase))
-                    {
-                        candidates.Add(new DirectoryInfo(dir));
-                    }
-                }
-            }
-            catch
-            {
-                // carpeta ilegible: se sigue con las demás
-            }
-        }
-        return candidates.OrderByDescending(d => d.LastWriteTimeUtc).FirstOrDefault()?.FullName;
-    }
-
-    /// <summary>Copia la carpeta de datos de Windows (historial, party, ajustes) a la de Linux, guardando la actual si existe.</summary>
-    private static int Import(string from, string to)
-    {
-        if (!File.Exists(Path.Combine(from, "data.json")))
-        {
-            Console.WriteLine("  " + L.F("No hay data.json en {0}.", "There is no data.json in {0}.", from));
-            return 1;
-        }
-        if (Directory.Exists(to) && Directory.EnumerateFileSystemEntries(to).Any())
-        {
-            var keep = to.TrimEnd('/') + $"-before-import-{DateTime.Now:yyyyMMdd-HHmmss}";
-            Directory.Move(to, keep);
-            Console.WriteLine("  " + L.F("Datos anteriores guardados en {0}", "Previous data kept in {0}", keep));
-        }
-        CopyDir(from, to);
-        // La carpeta de replays y el auto-arranque de Windows no sirven aquí: se buscan de nuevo al arrancar.
-        var store = new Store(to);
-        if (store.LoadConfig() is { } config)
-        {
-            config.DemosFolder = "";
-            config.StartWithFortnite = false;
-            config.UpdateMode = "off";
-            store.SaveConfig(config);
-        }
-        Console.WriteLine("  " + L.F("Historial importado en {0}", "History imported into {0}", to));
-        return 0;
-
-        static void CopyDir(string src, string dst)
-        {
-            Directory.CreateDirectory(dst);
-            foreach (var f in Directory.GetFiles(src)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
-            foreach (var d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
-        }
-    }
-
-    private static bool OpenInBrowser(string path)
-    {
-        if (!File.Exists(path))
-        {
-            Console.WriteLine("  " + L.T("Aún no hay informe: ejecuta chestcounter --once.", "No report yet: run chestcounter --once."));
-            return false;
-        }
-        try
-        {
-            Process.Start(new ProcessStartInfo("xdg-open", path) { UseShellExecute = false })?.Dispose();
-            return true;
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine("  " + e.Message);
-            return false;
-        }
     }
 
     private static bool AcquireInstance(Mutex m)

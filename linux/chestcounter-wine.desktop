@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=ChestCounter (Wine)
+Comment=La versión de Windows con Wine
+Exec=chestcounter-wine.sh
+Icon=chestcounter
+Type=Application
+Categories=Game;

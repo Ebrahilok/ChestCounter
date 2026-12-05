@@ -1,4 +1,4 @@
-using System.Runtime.Versioning;
+﻿using System.Runtime.Versioning;
 
 namespace ChestCounter;
 
@@ -168,7 +168,6 @@ public sealed record DayChests(DateTime Day, int Chests);
 /// Solo el hilo de vigilancia toca los datos (el escaneo puede tardar minutos); la ventana pide cambios y
 /// recibe el estado publicado, así nunca se congela mientras se analizan replays.
 /// </summary>
-[SupportedOSPlatform("windows")]
 public sealed class Monitor
 {
     /// <summary>Protege solo la configuración (escrituras cortas desde la ventana, el overlay y el hilo de vigilancia).</summary>
@@ -611,7 +610,7 @@ public sealed class Monitor
                     // Partida en curso: se relee cada 15 s. Replay terminado: enseguida. Si no, un escaneo de respaldo.
                     _nextScan = DateTime.UtcNow.AddSeconds(_tracker.IsFinishing ? 2 : _tracker.HasPending ? 15 : (_watcher != null && !AutoMode ? 60 : 10));
                 }
-                if (AutoMode)
+                if (AutoMode && OperatingSystem.IsWindows())
                 {
                     changed |= CheckAutoClose();
                 }
@@ -1007,6 +1006,7 @@ public sealed class Monitor
     }
 
     /// <summary>Opened with Fortnite: closes once Fortnite is closed and the last match is counted (5 min at most).</summary>
+    [SupportedOSPlatform("windows")]
     private bool CheckAutoClose()
     {
         if (_keepOpenRequested)
@@ -1049,6 +1049,7 @@ public sealed class Monitor
 
     // ---- Piezas internas -------------------------------------------------------------------------
 
+    [SupportedOSPlatform("windows")]
     private void StartOverlay()
     {
         NativeOverlay.Start(_config.OverlayX, _config.OverlayY, _config.OverlayLocked,

@@ -4,7 +4,7 @@
 
 # Fortnite Chest Counter
 
-[![version](https://img.shields.io/github/v/release/Ebrahilok/ChestCounter?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![downloads](https://img.shields.io/github/downloads/Ebrahilok/ChestCounter/total?style=flat-square&label=downloads&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) ![Linux](https://img.shields.io/badge/Linux-Wine%20%7C%20native-3a7bd5?style=flat-square) [![license](https://img.shields.io/github/license/Ebrahilok/ChestCounter?style=flat-square&label=license&color=555)](LICENSE)
+[![version](https://img.shields.io/github/v/release/Ebrahilok/ChestCounter?style=flat-square&label=version&color=e8b04b)](../../releases/latest) [![downloads](https://img.shields.io/github/downloads/Ebrahilok/ChestCounter/total?style=flat-square&label=downloads&color=e8b04b)](../../releases) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-3a7bd5?style=flat-square) ![Linux](https://img.shields.io/badge/Linux-native%20%7C%20Wine-3a7bd5?style=flat-square) [![license](https://img.shields.io/github/license/Ebrahilok/ChestCounter?style=flat-square&label=license&color=555)](LICENSE)
 
 **Counts every chest you open in Fortnite, match after match: window, report, in-game overlay and your team's chests.**
 
@@ -265,35 +265,53 @@ Everything is saved in `%APPDATA%\ChestCounter`. **Your history does not depend 
 
 ## Linux (Proton / Wine)
 
-There are two ways to run it. Both use the same data (`~/.config/ChestCounter`), so pick either one. Use only one at a time.
-
-### With the usual window (Wine)
-
-The Windows app runs as is under Wine: main window, match details, party, stats and the **in-game overlay**. The first time, `linux/chestcounter-wine.sh` sets up a separate Wine prefix with fonts that have the app's symbols. Wine has no Segoe UI. The app also detects Wine and swaps the 💎 🏆 🎯 emoji for ◆ ♛ ◎. The script then finds the replays folder and opens the app.
+There are three ways to run it. All three use the same data (`~/.config/ChestCounter`, the same format as on Windows), so you can switch between them. Open only one at a time: the counter won't let a second one start.
 
 ```bash
-# needs wine and the DejaVu Sans font; ChestCounter.exe is the one from the latest release
-install -Dm755 linux/chestcounter-wine.sh ~/.local/bin/chestcounter-wine.sh
+./build-linux.sh      # needs the .NET 10 SDK; outputs dist-linux/chestcounter-desktop and dist-linux/chestcounter
+```
+
+Coming from Windows? Copy your history and your party (works for all three):
+
+```bash
+dist-linux/chestcounter --import /path/to/Windows/Users/<you>/AppData/Roaming/ChestCounter
+```
+
+The replays folder is found inside the Proton/Wine prefix (Epic, Heroic, Lutris, Steam), at `…/drive_c/users/<user>/AppData/Local/FortniteGame/Saved/Demos`. If it is not found, pass it with `--demos <folder>`.
+
+### 1. Native with a window (recommended)
+
+`src/ChestCounter.Desktop` is the usual app, built with [Avalonia](https://avaloniaui.net/), no Wine needed. It has the main window, match details (who opened how many chests), the party with its matches together, stats, settings and the overlay. The overlay is a small always-on-top window: drag it to move it, right-click to close it. It shows over the game when Fortnite runs in Windowed Fullscreen. Emoji show in color.
+
+```bash
+install -Dm755 dist-linux/chestcounter-desktop ~/.local/bin/chestcounter-desktop
 install -Dm644 linux/chestcounter.desktop ~/.local/share/applications/chestcounter.desktop
 install -Dm644 linux/chestcounter.png ~/.local/share/icons/hicolor/256x256/apps/chestcounter.png
+```
+
+### 2. The Windows version under Wine
+
+`ChestCounter.exe` from the latest release runs as is under Wine, including the native Windows overlay. The first time, `linux/chestcounter-wine.sh` sets up a separate Wine prefix with DejaVu Sans in place of Segoe UI. The app detects Wine and swaps 💎 🏆 🎯 for ◆ ♛ ◎, because Wine can't draw those emoji.
+
+```bash
+install -Dm755 linux/chestcounter-wine.sh ~/.local/bin/chestcounter-wine.sh
+install -Dm644 linux/chestcounter-wine.desktop ~/.local/share/applications/chestcounter-wine.desktop
 chestcounter-wine.sh /path/to/ChestCounter.exe     # or put it at ~/.local/opt/chestcounter-win/ChestCounter.exe
 ```
 
-### Without a window (native)
+### 3. Without a window (terminal)
 
-`src/ChestCounter.Linux` is the same counter without the Windows window. It reads the replays, keeps the history, syncs the **party**, writes the **report** and serves the **overlay/OBS** page at `http://localhost:7373`. Open that page in a browser or add it to OBS as a browser source. The status is shown in the terminal.
+`src/ChestCounter.Linux` shows the status in the terminal. It serves the overlay/OBS page at `http://localhost:7373`, which you can open in a browser or add to OBS as a browser source.
 
 ```bash
-./build-linux.sh                       # needs the .NET 10 SDK; outputs dist-linux/chestcounter
-dist-linux/chestcounter --import /path/to/Windows/Users/<you>/AppData/Roaming/ChestCounter   # brings your Windows history and party (also for the Wine version)
-dist-linux/chestcounter                # watch your matches (Ctrl+C to quit)
-dist-linux/chestcounter --once         # analyze what is pending, write the report and quit
-dist-linux/chestcounter --report       # open the report in the browser
+dist-linux/chestcounter            # watch your matches (Ctrl+C to quit)
+dist-linux/chestcounter --once     # analyze what is pending, write the report and quit
+dist-linux/chestcounter --report   # open the report in the browser
 ```
 
-- The replays folder is found inside the Proton/Wine prefix (Epic, Heroic, Lutris, Steam): `…/drive_c/users/<user>/AppData/Local/FortniteGame/Saved/Demos`. If it is not found, pass it with `--demos`.
-- Data goes in `~/.config/ChestCounter`. The format is the same as on Windows, so you can copy it either way.
-- No automatic updates and no "Open with Fortnite". To always start it, use a systemd user service with `ExecStart=…/chestcounter` and `KillSignal=SIGINT`.
+To always start it, create a systemd user service with `ExecStart=…/chestcounter` and `KillSignal=SIGINT`.
+
+There are no automatic updates and no "Open with Fortnite" on Linux.
 
 ## Command line options
 

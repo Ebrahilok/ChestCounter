@@ -1,7 +1,8 @@
 [Desktop Entry]
 Name=ChestCounter
 Comment=Contador de cofres de Fortnite
-Exec=chestcounter-wine.sh
+Exec=chestcounter-desktop
 Icon=chestcounter
 Type=Application
 Categories=Game;
+StartupWMClass=chestcounter-desktop

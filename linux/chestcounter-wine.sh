@@ -17,6 +17,10 @@ command -v wine >/dev/null || { echo "Falta Wine (pacman -S wine / apt install w
 
 # Nunca dos contadores sobre los mismos datos (el de terminal, si está instalado como servicio).
 systemctl --user stop chestcounter 2>/dev/null || true
+if pgrep -x chestcounter-de >/dev/null; then
+  echo "La versión nativa (chestcounter-desktop) ya está abierta: ciérrala antes, o contarían las dos." >&2
+  exit 1
+fi
 
 winpath() { echo "Z:${1//\//\\}"; }
 
