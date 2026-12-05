@@ -48,7 +48,9 @@ public static class AppInfo
     public static string InstanceMutexFor(string dataDir)
     {
         var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(dataDir).TrimEnd('\\', '/').ToLowerInvariant()));
-        return @"Local\ChestCounter.Instance." + Convert.ToHexString(hash, 0, 8);
+        // En Linux «Local\» es por sesión de terminal: dos contadores abiertos desde sitios distintos no se verían.
+        var scope = OperatingSystem.IsWindows() ? @"Local\" : @"Global\";
+        return scope + "ChestCounter.Instance." + Convert.ToHexString(hash, 0, 8);
     }
     public const string StandbyMutex = @"Local\ChestCounter.Standby";
     public const string StandbyStopEvent = @"Local\ChestCounter.StandbyStop";
